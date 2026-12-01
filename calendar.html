@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ปฏิทินกิจกรรม - วิทยาลัยเทคนิคนางรอง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body.cal-body {
+      background: #f1f5f9;
+      min-height: 100vh;
+      color: #0f172a;
+      display: block;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 1rem 1.5rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .topbar-brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+    .topbar-brand p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .topbar-user {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.85rem;
+    }
+    .user-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .btn-logout {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-logout:hover {
+      background: #dc2626;
+    }
+    .cal-main {
+      max-width: 1120px;
+      margin: 1.5rem auto;
+      padding: 0 1.25rem 3rem;
+    }
+    /* แถบสรุปสถิติ */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-box {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+    }
+    .stat-box span {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 1.5rem;
+      color: #1e3a8a;
+      margin-top: 0.2rem;
+    }
+    /* แถบเครื่องมือค้นหาและสลับมุมมอง */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      background: #fff;
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      flex: 1;
+    }
+    .filter-group input,
+    .filter-group select {
+      padding: 0.55rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 0.88rem;
+    }
+    .action-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .view-btn {
+      padding: 0.55rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .view-btn.active {
+      background: #eff6ff;
+      border-color: #1d4ed8;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .btn-add {
+      background: #1e3a8a;
+      color: #fff;
+      border: none;
+      padding: 0.58rem 1rem;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-add:hover {
+      background: #1d4ed8;
+    }
+    /* การ์ดรายการกิจกรรม */
+    .activity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1rem;
+    }
+    .activity-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.2rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .activity-date {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #1d4ed8;
+      background: #eff6ff;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+    }
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    .status-upcoming {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .status-done {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .activity-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 0.55rem;
+    }
+    .activity-location {
+      font-size: 0.84rem;
+      color: #475569;
+      margin-top: 0.3rem;
+    }
+    .activity-desc {
+      font-size: 0.86rem;
+      color: #64748b;
+      line-height: 1.55;
+      margin-top: 0.5rem;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 0.7rem;
+    }
+    .btn-sm {
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-sm:hover {
+      background: #f8fafc;
+    }
+    .btn-sm.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    /* ตารางปฏิทินแบบตาราง */
+    .table-wrap {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    .cal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .cal-table th,
+    .cal-table td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .cal-table th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #334155;
+    }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal-card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+    .btn-cancel {
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="cal-body">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <h1>ปฏิทินกิจกรรมวิทยาลัยเทคนิคนางรอง</h1>
+        <p>ระบบลงทะเบียนและตรวจสอบตารางกิจกรรมสำหรับบุคลากรและนักศึกษา</p>
+      </div>
+      <div class="topbar-user">
+        <span id="current-user-info" class="user-pill">กำลังตรวจสอบสิทธิ์...</span>
+        <button type="button" id="btn-logout" class="btn-logout">ออกจากระบบ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="cal-main">
+    <div id="cal-alert" class="alert-box hidden" role="alert"></div>
+
+    <!-- สรุปจำนวนกิจกรรม -->
+    <section class="stats-row">
+      <div class="stat-box">
+        <span>กิจกรรมทั้งหมด</span>
+        <strong id="stat-total">0</strong>
+      </div>
+      <div class="stat-box">
+        <span>กำลังจะจัดขึ้น</span>
+        <strong id="stat-upcoming" style="color:#d97706;">0</strong>
+      </div>
+      <div class="stat-box">
+        <span>เสร็จสิ้นแล้ว</span>
+        <strong id="stat-done" style="color:#16a34a;">0</strong>
+      </div>
+    </section>
+
+    <!-- ตัวกรองและปุ่มจัดการ -->
+    <div class="toolbar">
+      <div class="filter-group">
+        <input type="search" id="search-input" placeholder="ค้นหาชื่อกิจกรรม หรือสถานที่..." />
+        <select id="status-filter">
+          <option value="ALL">ทุกสถานะ</option>
+          <option value="กำลังจะจัดขึ้น">กำลังจะจัดขึ้น</option>
+          <option value="เสร็จสิ้นแล้ว">เสร็จสิ้นแล้ว</option>
+        </select>
+      </div>
+      <div class="action-group">
+        <button type="button" id="view-card-btn" class="view-btn active" onclick="switchView('card')">มุมมองการ์ด</button>
+        <button type="button" id="view-table-btn" class="view-btn" onclick="switchView('table')">มุมมองตาราง</button>
+        <button type="button" id="btn-open-modal" class="btn-add">+ เพิ่มกิจกรรม</button>
+      </div>
+    </div>
+
+    <!-- พื้นที่แสดงผลกิจกรรม -->
+    <section id="activities-list" class="activity-grid">
+      <p>กำลังโหลดข้อมูลปฏิทินกิจกรรม...</p>
+    </section>
+  </main>
+
+  <!-- Modal เพิ่ม / แก้ไขข้อมูลกิจกรรม -->
+  <div id="activity-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 id="modal-title">เพิ่มกิจกรรมใหม่</h2>
+      <form id="activity-form" class="auth-form">
+        <input type="hidden" id="activity-id" />
+
+        <div class="form-group">
+          <label for="activity-name">ชื่อกิจกรรม</label>
+          <input type="text" id="activity-name" required placeholder="เช่น ปฐมนิเทศนักศึกษาใหม่" />
+        </div>
+
+        <div class="form-group">
+          <label for="activity-date">วันที่จัดกิจกรรม</label>
+          <input type="date" id="activity-date" required />
+        </div>
+
+        <div class="form-group">
+          <label for="activity-location">สถานที่จัดกิจกรรม</label>
+          <input type="text" id="activity-location" required placeholder="เช่น หอประชุมวิทยาลัยเทคนิคนางรอง" />
+        </div>
+
+        <div class="form-group">
+          <label for="activity-status">สถานะกิจกรรม</label>
+          <select id="activity-status">
+            <option value="กำลังจะจัดขึ้น">กำลังจะจัดขึ้น</option>
+            <option value="เสร็จสิ้นแล้ว">เสร็จสิ้นแล้ว</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="activity-description">รายละเอียดกิจกรรม</label>
+          <textarea id="activity-description" rows="3" required style="width:100%;padding:0.65rem 0.85rem;border:1px solid #cbd5e1;border-radius:8px;" placeholder="ระบุกำหนดการหรือรายละเอียดเพิ่มเติม"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-close-modal" class="btn-cancel">ยกเลิก</button>
+          <button type="submit" id="btn-save-activity" class="btn-primary" style="width:auto;margin-top:0;padding:0.6rem 1.2rem;">บันทึกกิจกรรม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

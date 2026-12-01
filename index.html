@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เข้าสู่ระบบ - ปฏิทินกิจกรรมวิทยาลัยเทคนิคนางรอง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="auth-body">
+  <main class="auth-container">
+    <!-- ส่วนหัวแสดงชื่อวิทยาลัยและระบบ -->
+    <header class="auth-header">
+      <div class="college-badge">วิทยาลัยเทคนิคนางรอง • NRTC</div>
+      <h1>ระบบปฏิทินกิจกรรม</h1>
+      <p>กรุณาเข้าสู่ระบบหรือลงทะเบียนเพื่อตรวจสอบกำหนดการและรายละเอียดกิจกรรม</p>
+    </header>
+
+    <!-- ปุ่มสลับโหมด เข้าสู่ระบบ / สมัครสมาชิก -->
+    <div class="auth-tabs" role="tablist">
+      <button type="button" id="tab-login" class="tab-btn active" onclick="switchTab('login')">
+        เข้าสู่ระบบ
+      </button>
+      <button type="button" id="tab-register" class="tab-btn" onclick="switchTab('register')">
+        ลงทะเบียนใหม่
+      </button>
+    </div>
+
+    <!-- กล่องแจ้งเตือนสถานะ / ข้อผิดพลาด -->
+    <div id="alert-box" class="alert-box hidden" role="alert"></div>
+
+    <!-- ฟอร์มเข้าสู่ระบบ (Login) -->
+    <form id="login-form" class="auth-form">
+      <div class="form-group">
+        <label for="login-email">อีเมล (Email)</label>
+        <input type="email" id="login-email" placeholder="example@nrtc.ac.th" required />
+      </div>
+
+      <div class="form-group">
+        <label for="login-password">รหัสผ่าน (Password)</label>
+        <input type="password" id="login-password" placeholder="กรอกรหัสผ่านของคุณ" required />
+      </div>
+
+      <button type="submit" id="btn-login" class="btn-primary">
+        เข้าสู่ระบบ
+      </button>
+    </form>
+
+    <!-- ฟอร์มลงทะเบียน (Register) ตามเงื่อนไขใบงาน -->
+    <form id="register-form" class="auth-form hidden">
+      <div class="form-group">
+        <label for="reg-code">รหัสนักศึกษา / รหัสบุคลากร</label>
+        <input type="text" id="reg-code" placeholder="เช่น 67319010001" required />
+      </div>
+
+      <div class="form-group">
+        <label for="reg-fullname">ชื่อ - นามสกุล</label>
+        <input type="text" id="reg-fullname" placeholder="เช่น นายสมชาย ใจดี" required />
+      </div>
+
+      <div class="form-group">
+        <label for="reg-department">แผนกวิชา / หน่วยงาน</label>
+        <select id="reg-department" required>
+          <option value="" disabled selected>-- เลือกแผนกวิชา --</option>
+          <option value="เทคโนโลยีสารสนเทศ">แผนกวิชาเทคโนโลยีสารสนเทศ</option>
+          <option value="คอมพิวเตอร์ธุรกิจ">แผนกวิชาคอมพิวเตอร์ธุรกิจ</option>
+          <option value="ช่างยนต์">แผนกวิชาช่างยนต์</option>
+          <option value="ช่างไฟฟ้ากำลัง">แผนกวิชาช่างไฟฟ้ากำลัง</option>
+          <option value="ช่างอิเล็กทรอนิกส์">แผนกวิชาช่างอิเล็กทรอนิกส์</option>
+          <option value="ช่างกลโรงงาน">แผนกวิชาช่างกลโรงงาน</option>
+          <option value="ช่างก่อสร้าง">แผนกวิชาช่างก่อสร้าง</option>
+          <option value="การบัญชี">แผนกวิชาการบัญชี</option>
+          <option value="บุคลากร/ผู้ดูแลระบบ">บุคลากร / ฝ่ายบริหาร</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="reg-email">อีเมล (Email)</label>
+        <input type="email" id="reg-email" placeholder="example@nrtc.ac.th" required />
+      </div>
+
+      <div class="form-group">
+        <label for="reg-password">รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</label>
+        <input type="password" id="reg-password" minlength="6" placeholder="กำหนดรหัสผ่าน" required />
+      </div>
+
+      <button type="submit" id="btn-register" class="btn-primary">
+        สมัครสมาชิกและเข้าใช้งาน
+      </button>
+    </form>
+
+    <footer class="auth-footer">
+      รายวิชา 31901-2008 การพัฒนาซอฟต์แวร์รูปแบบเดฟออฟส์ (DevOps)
+    </footer>
+  </main>
+
+  <!-- ฟังก์ชันสลับแท็บเบื้องต้น (ทำงานได้ทันทีแม้ยังไม่เชื่อม app.js) -->
+  <script>
+    function switchTab(mode) {
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const alertBox = document.getElementById('alert-box');
+
+      alertBox.classList.add('hidden');
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+      } else {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        tabLogin.classList.remove('active');
+        tabRegister.classList.add('active');
+      }
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
